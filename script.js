@@ -119,19 +119,43 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
- if (contactForm) {
-  contactForm.addEventListener("submit", (e) => {
+// ===== EmailJS Contact Form =====
+emailjs.init({
+  publicKey: "bQ6KUUJgODpDoNJxQ",
+});
+
+if (contactForm) {
+  contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
+
     const button = contactForm.querySelector("button[type='submit']");
     const originalText = button.textContent;
-    button.textContent = "Message Sent";
+
+    button.textContent = "Sending...";
     button.disabled = true;
 
-    setTimeout(() => {
+    emailjs.sendForm(
+      "service_h7jkmpg",
+      "template_hu564a3",
+      contactForm
+    )
+    .then(() => {
+      button.textContent = "✓ Message Sent";
+      contactForm.reset();
+
+      setTimeout(() => {
+        button.textContent = originalText;
+        button.disabled = false;
+      }, 2000);
+    })
+    .catch((error) => {
+      console.error("EmailJS:", error);
+
+      alert("Failed to send message. Please try again.");
+
       button.textContent = originalText;
       button.disabled = false;
-      contactForm.reset();
-    }, 1800);
+    });
   });
 }
 
